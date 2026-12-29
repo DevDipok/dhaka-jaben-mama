@@ -10,6 +10,10 @@ import {
 } from "./vehicles.js";
 import { UI, bnNum, bnMoney, bnClock } from "./ui.js";
 import { GameAudio } from "./audio.js";
+import {
+  submitScore, recordLocalScore,
+  getSavedPlayerName, savePlayerName, cleanPlayerName,
+} from "./leaderboard.js";
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -252,9 +256,53 @@ function finishGame() {
   G.finalScore = score;
   G.gradeInfo = gradeInfo;
   G.vegSale = vegSale;
+  // নিজের সেরা স্কোর এই ব্রাউজারেই সেভ — অনলাইন সেভ হোক বা না হোক
+  const localInfo = recordLocalScore(score);
+  scoreSaveState = "idle";
+  const nameInput = document.getElementById("playerName");
+  nameInput.value = getSavedPlayerName();
+  const saveBtn = document.getElementById("saveScoreBtn");
+  saveBtn.disabled = false;
+  saveBtn.textContent = "স্কোর সেভ করুন";
   ui.updateHud(G);
   ui.showGameChrome(false);
-  ui.showResult(G, gradeInfo, score);
+  ui.showResult(G, gradeInfo, score, localInfo);
+  ui.refreshLeaderboards();
+}
+
+// ---------- সেরা স্কোরে সেভ ----------
+let scoreSaveState = "idle"; // idle | saving | saved
+async function saveScoreOnline() {
+  if (scoreSaveState !== "idle" || G.state !== "finished") return;
+  const nameInput = document.getElementById("playerName");
+  const saveBtn = document.getElementById("saveScoreBtn");
+  const name = cleanPlayerName(nameInput.value);
+  if (!name) {
+    ui.toast("আগে আপনার নামটা লিখুন মামা!", true);
+    nameInput.focus();
+    return;
+  }
+  nameInput.value = name;
+  savePlayerName(name);
+  scoreSaveState = "saving";
+  saveBtn.disabled = true;
+  saveBtn.textContent = "পাঠানো হচ্ছে…";
+  const result = await submitScore({
+    playerName: name,
+    score: G.finalScore,
+    grade: G.gradeInfo.grade,
+  });
+  if (result.ok) {
+    scoreSaveState = "saved";
+    saveBtn.textContent = "✅ সেভ হয়েছে";
+    ui.toast("🏆 স্কোর সেভ হয়েছে! সেরা স্কোরের তালিকায় নাম উঠল");
+    ui.refreshLeaderboards();
+  } else {
+    scoreSaveState = "idle";
+    saveBtn.disabled = false;
+    saveBtn.textContent = "আবার চেষ্টা করুন";
+    ui.toast("অনলাইনে সেভ করা গেল না — নিজের রেকর্ড এই ব্রাউজারেই সেভ আছে", true);
+  }
 }
 
 function togglePause(force) {
@@ -276,6 +324,8 @@ function moveLane(dir) {
 }
 
 window.addEventListener("keydown", (e) => {
+  // নাম লেখার ঘরে টাইপ করলে গেমের কন্ট্রোল চলবে না
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
   const k = e.key.toLowerCase();
   if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(k)) e.preventDefault();
   if (k === "arrowleft" || k === "a") moveLane(-1);
@@ -326,6 +376,10 @@ document.getElementById("soundBtn").addEventListener("click", (e) => {
   audio.setEnabled(on);
   e.currentTarget.textContent = on ? "🔊" : "🔇";
   if (on && G.state === "playing") audio.startEngine();
+});
+document.getElementById("saveScoreBtn").addEventListener("click", saveScoreOnline);
+document.getElementById("playerName").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") saveScoreOnline();
 });
 document.getElementById("copyBtn").addEventListener("click", async () => {
   const text = `ঢাকা যাবেন মামা? 🚚 গ্রেড ${G.gradeInfo.grade} · স্কোর ${bnNum(G.finalScore)} · পকেটে ${bnMoney(G.money)} · যাত্রী খুশি ${bnNum(G.happy)}% · সবজি তাজা ${bnNum(G.fresh)}% · পৌঁছেছি ${bnClock(G.clockMinutes)}`;
@@ -426,6 +480,7 @@ async function init() {
   } catch { /* ফন্ট না এলেও গেম চলবে */ }
   world = new World(canvas);
   ui.updateHud(G);
+  ui.refreshLeaderboards(); // শুরুর স্ক্রিনে সেরা স্কোর (না এলে গেম আটকাবে না)
   step();
 }
 init();

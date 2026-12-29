@@ -1,6 +1,7 @@
 // HUD, টিকার, টোস্ট, স্ক্রিন (শুরু/বিরতি/ইভেন্ট/রেজাল্ট) — সব DOM কাজ এখানে।
 
 import { TICKER_LINES } from "./config.js";
+import { fetchTopScores, renderLeaderboard, getLocalHighest } from "./leaderboard.js";
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 export function bnNum(n) {
@@ -83,7 +84,7 @@ export class UI {
     this.show("eventScreen", true);
   }
 
-  showResult(g, gradeInfo, score) {
+  showResult(g, gradeInfo, score, localInfo = null) {
     $("resultGrade").textContent = gradeInfo.grade;
     $("resultTitle").textContent = gradeInfo.title;
     $("resultLine").textContent = gradeInfo.line;
@@ -92,7 +93,36 @@ export class UI {
     $("resultHappy").textContent = `${bnNum(g.happy)}%`;
     $("resultFresh").textContent = `${bnNum(g.fresh)}%`;
     $("resultScore").textContent = bnNum(score);
+    const highestEl = $("resultLocalHighest");
+    if (localInfo?.isNewRecord) {
+      highestEl.textContent = `🎉 নতুন নিজের রেকর্ড! আপনার সেরা স্কোর এখন ${bnNum(localInfo.highest)}`;
+      highestEl.hidden = false;
+    } else if (localInfo?.highest) {
+      highestEl.textContent = `আপনার সেরা স্কোর: ${bnNum(localInfo.highest)}`;
+      highestEl.hidden = false;
+    } else {
+      highestEl.hidden = true;
+    }
     this.show("resultScreen", true);
+  }
+
+  // শুরু ও রেজাল্ট — দুই স্ক্রিনের সেরা-স্কোর তালিকাই নতুন করে আনে।
+  // নেটওয়ার্ক না থাকলে বন্ধুসুলভ বার্তা দেখায়, গেম আটকায় না।
+  async refreshLeaderboards() {
+    const highest = getLocalHighest();
+    const startHighest = $("startLocalHighest");
+    if (highest !== null) {
+      startHighest.textContent = `আপনার সেরা স্কোর: ${bnNum(highest)}`;
+      startHighest.hidden = false;
+    } else {
+      startHighest.hidden = true;
+    }
+    const result = await fetchTopScores();
+    for (const id of ["startLeaderboard", "resultLeaderboard"]) {
+      const box = $(id);
+      if (box) renderLeaderboard(box, result, { formatNumber: bnNum });
+    }
+    return result;
   }
 
   async copyScore(text) {
