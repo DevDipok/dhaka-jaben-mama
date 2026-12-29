@@ -345,6 +345,113 @@ button.ghost {
 .result-stats dd { margin: 0; color: #fde047; }
 .result-stats .total { font-size: 1.15rem; border-bottom: none; }
 
+/* ---------- সেরা স্কোর (leaderboard) ---------- */
+.leaderboard {
+  margin: 0 0 1.1rem;
+  text-align: left;
+  background: rgba(255, 248, 230, .07);
+  border: 1px solid rgba(253, 224, 71, .35);
+  border-radius: 16px;
+  padding: .8rem .95rem;
+}
+.leaderboard h3 {
+  margin: 0 0 .55rem;
+  font-size: 1.08rem;
+  color: #fde047;
+  text-align: center;
+}
+.leaderboard-msg {
+  margin: .2rem 0;
+  text-align: center;
+  font-size: .92rem;
+  line-height: 1.5;
+  opacity: .9;
+}
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .3rem;
+}
+.leaderboard-list li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto auto;
+  align-items: center;
+  gap: .55rem;
+  background: rgba(10, 35, 22, .55);
+  border: 1px solid rgba(255, 248, 230, .14);
+  border-radius: 10px;
+  padding: .32rem .6rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.lb-rank { text-align: center; }
+.lb-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-grade {
+  min-width: 1.5rem;
+  text-align: center;
+  color: #3a2403;
+  background: #fde047;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 700;
+  padding: .05rem .4rem;
+}
+.lb-score { color: #fde047; font-weight: 700; white-space: nowrap; }
+.local-highest {
+  margin: 0 0 .8rem;
+  text-align: center;
+  font-weight: 700;
+  color: #fde047;
+}
+.leaderboard .local-highest { margin-bottom: .55rem; }
+
+.save-score { margin: 0 0 1.1rem; text-align: left; }
+.save-score label {
+  display: block;
+  margin-bottom: .45rem;
+  font-weight: 700;
+  color: #fde047;
+  text-align: center;
+}
+.save-score-row { display: flex; gap: .5rem; }
+.save-score input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.9rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 248, 230, .45);
+  background: rgba(10, 35, 22, .75);
+  color: #fff8e6;
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 600;
+  padding: .6rem .85rem;
+}
+.save-score input::placeholder { color: rgba(255, 248, 230, .55); }
+.save-score input:focus {
+  outline: 2px solid #fde047;
+  outline-offset: 1px;
+}
+button.save-btn {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: #052e12;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: .6rem .95rem;
+  box-shadow: 0 4px 0 #14532d;
+}
+button.save-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #14532d; }
+button.save-btn:disabled { opacity: .55; cursor: default; box-shadow: none; }
+
 @media (max-width: 560px) {
   .chip { font-size: .8rem; padding: .14rem .55rem; }
   .hud-chips { max-width: calc(100% - 5.6rem); }
