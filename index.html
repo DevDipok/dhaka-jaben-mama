@@ -78,6 +78,11 @@
         <li>🥬 সবজি নষ্ট হওয়ার আগেই পৌঁছান</li>
         <li>💰 ভাড়া তুলুন</li>
       </ul>
+      <div class="leaderboard">
+        <h3>🏆 সেরা স্কোর</h3>
+        <p class="local-highest" id="startLocalHighest" hidden></p>
+        <div id="startLeaderboard"><p class="leaderboard-msg">সেরা স্কোর আনা হচ্ছে…</p></div>
+      </div>
       <button class="primary" id="startBtn" type="button">ঢাকার দিকে রওনা দেন</button>
       <p class="card-help">
         ← → বা A D লেন বদল · ↑ / W জোরে · ↓ / S ব্রেক · H হর্ন<br />
@@ -118,6 +123,19 @@
         <div><dt>সবজি তাজা</dt><dd id="resultFresh"></dd></div>
         <div class="total"><dt>সর্বমোট স্কোর</dt><dd id="resultScore"></dd></div>
       </dl>
+      <p class="local-highest" id="resultLocalHighest" hidden></p>
+      <div class="save-score">
+        <label for="playerName">🏆 সেরা স্কোরে নাম তুলুন</label>
+        <div class="save-score-row">
+          <input id="playerName" type="text" maxlength="24" autocomplete="nickname"
+                 placeholder="আপনার নাম লিখুন" aria-label="আপনার নাম" />
+          <button class="save-btn" id="saveScoreBtn" type="button">স্কোর সেভ করুন</button>
+        </div>
+      </div>
+      <div class="leaderboard">
+        <h3>🏆 সেরা স্কোর</h3>
+        <div id="resultLeaderboard"><p class="leaderboard-msg">সেরা স্কোর আনা হচ্ছে…</p></div>
+      </div>
       <button class="primary" id="againBtn" type="button">আবার রওনা দেন</button>
       <button class="ghost" id="copyBtn" type="button">স্কোর কপি করুন</button>
     </div>
